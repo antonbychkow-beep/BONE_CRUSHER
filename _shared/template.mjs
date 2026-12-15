@@ -105,7 +105,7 @@ ${head(d, d.meta.title, d.meta.description)}
       <div class="hero__product"><img src="img/product.webp" alt="Измельчитель Bone Crusher ${esc(d.modelFull)}" width="442" height="808" fetchpriority="high"></div>
       <canvas class="vx-canvas vx-canvas--front" aria-hidden="true"></canvas>
       <div class="vx-items" aria-hidden="true">
-        ${['bone', 'banana', 'shrimp', 'corn', 'apple', 'melon', 'lemon', 'potato', 'egg', 'orange', 'bone', 'apple', 'banana', 'melon'].map((n) => `<img class="vx-item vx-item--${n}" src="${SH}/img/${n}.webp" alt="" draggable="false">`).join('\n        ')}
+        ${['bone', 'shrimp', 'apple', 'lemon', 'egg', 'bone', 'apple'].map((n) => `<img class="vx-item vx-item--${n}" src="${SH}/img/${n}.webp" alt="" draggable="false">`).join('\n        ')}
       </div>
       <div class="float float--price" data-float>
         <img src="img/product.webp" alt="" width="44" height="80">
@@ -169,6 +169,7 @@ ${marquee(d.marquee)}
         </svg>
         <div class="dial__num"><b data-sixty>60</b><small>секунд на&nbsp;загрузку</small></div>
         <canvas class="bone-canvas" data-bone="${SH}/img/bone.webp" aria-hidden="true"></canvas>
+        <div class="dial__cap" aria-live="polite"><small data-cap-n>01</small><b data-cap-t></b><span data-cap-p></span></div>
       </div>
     </div>
     <div class="wrap">

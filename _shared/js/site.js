@@ -159,7 +159,7 @@
       const p = prod.getBoundingClientRect();
       const g = window.gsap; const dy = g ? (+g.getProperty(prod, 'y') || 0) + (+g.getProperty(prod, 'yPercent') || 0) * p.height / 100 : 0;
       const cx = p.left - r.left + p.width / 2, ay = p.top - dy - r.top + p.height * 0.018;
-      geo = { cx, ay, y0: H * (isMobile() ? 0.02 : 0.1), R0: Math.min(W * 0.62, p.width * 2.3), r1: p.width * 0.2, k: 0.24 };
+      geo = { cx, ay, y0: H * (isMobile() ? 0.02 : 0.1), R0: Math.min(W * 0.55, p.width * 2.0), r1: p.width * 0.2, k: 0.13 };
     };
     size(); addEventListener('resize', size); new ResizeObserver(size).observe(stage);
     if (document.fonts) document.fonts.ready.then(size);
@@ -461,6 +461,7 @@
     const cv = $('.bone-canvas', sec), num = $('[data-sixty]', sec), bar = $('.dial__bar', sec);
     const stages = $('.stages', sec), lis = $$('.stages li', sec);
     const ctx = cv.getContext('2d'); const img = new Image(); img.src = cv.dataset.bone;
+    const capN = $('[data-cap-n]', sec), capT = $('[data-cap-t]', sec), capP = $('[data-cap-p]', sec); let capI = -1;
     let W = 0, H = 0, parts = [], ready = false, prog = 0;
 
     const size = () => {
@@ -519,6 +520,7 @@
       num.textContent = Math.round(prog * 60);
       bar.style.strokeDashoffset = 100 - prog * 100;
       if (stages) stages.style.setProperty('--p', clamp(prog * 1.05, 0, 1));
+      if (capT) { const i = Math.min(lis.length - 1, Math.floor(prog * lis.length)); if (i !== capI) { capI = i; capN.textContent = '0' + (i + 1); capT.textContent = $('b', lis[i]).textContent; capP.textContent = $('span', lis[i]).textContent; } }
       lis.forEach((li, i) => li.classList.toggle('on', prog >= i / lis.length + 0.02 || (i === 0 && prog > 0.01)));
       draw();
     };
@@ -532,7 +534,8 @@
       ST.create({ trigger: sec, start: 'top top', end: '+=160%', pin: '.crush__pin', scrub: 0.6, onUpdate: (s) => set(s.progress), onRefresh: size });
     });
     mm.add('(max-width: 860px)', () => {
-      ST.create({ trigger: '.crush__dial', start: 'top 75%', end: () => '+=' + (stages.offsetTop + stages.offsetHeight - $('.crush__dial').offsetTop), scrub: 0.6, onUpdate: (s) => set(s.progress), onRefresh: size });
+      // таймер стартует, когда циферблат посередине экрана; пока анимация не закончится, экран держится
+      ST.create({ trigger: '.crush__dial', start: 'center 42%', end: '+=190%', pin: true, anticipatePin: 1, scrub: 0.8, onUpdate: (s) => set(s.progress), onRefresh: size });
     });
   }
 })();
