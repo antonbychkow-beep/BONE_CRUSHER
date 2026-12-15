@@ -83,6 +83,7 @@
       .from('.hero__floor', { scaleX: 0.3, opacity: 0, duration: 1.4 }, 0.2)
       .from('.hero__content > *:not(h1)', { y: 30, opacity: 0, duration: 1, stagger: 0.07 }, 0.45)
       .from('.hero [data-float], .stamp--hero', { scale: 0.6, opacity: 0, duration: 1, stagger: 0.1, ease: 'back.out(1.8)' }, 0.9);
+    tl.eventCallback('onComplete', () => vortex && vortex.resize());
     $$('[data-float]').forEach((el, i) => G.to(el, { y: i % 2 ? 10 : -12, duration: 3 + i * 0.4, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
 
     // hero на скролле: смерч ускоряется, слово расходится
@@ -158,7 +159,8 @@
       [cBack, cFront].forEach((c) => { c.width = W * dpr; c.height = H * dpr; });
       xb.setTransform(dpr, 0, 0, dpr, 0, 0); xf.setTransform(dpr, 0, 0, dpr, 0, 0);
       const p = prod.getBoundingClientRect();
-      const cx = p.left - r.left + p.width / 2, ay = p.top - r.top + p.height * 0.045;
+      const g = window.gsap; const dy = g ? (+g.getProperty(prod, 'y') || 0) + (+g.getProperty(prod, 'yPercent') || 0) * p.height / 100 : 0;
+      const cx = p.left - r.left + p.width / 2, ay = p.top - dy - r.top + p.height * 0.018;
       geo = { cx, ay, y0: H * (isMobile() ? 0.02 : 0.1), R0: Math.min(W * 0.62, p.width * 2.3), r1: p.width * 0.2, k: 0.24 };
     };
     size(); addEventListener('resize', size); new ResizeObserver(size).observe(stage);
@@ -176,7 +178,7 @@
       const r = lerp(geo.R0, geo.r1, Math.pow(t, 0.75));
       const yc = lerp(geo.y0, geo.ay, Math.pow(t, 1.25));
       const pull = 1 - t;
-      return { x: geo.cx + Math.cos(a) * r + mx * 70 * pull, y: yc + Math.sin(a) * r * geo.k + my * 40 * pull, front: Math.sin(a) > 0 };
+      return { x: geo.cx + Math.cos(a) * r, y: yc + Math.sin(a) * r * geo.k, front: Math.sin(a) > 0 };
     };
     // контур воронки: тонкие вращающиеся витки
     const funnel = () => {
@@ -185,14 +187,15 @@
         const al = 0.05 + t * 0.07; const off = spin * (1 + t * 2) + i;
         [[xb, Math.PI, 2 * Math.PI], [xf, 0, Math.PI]].forEach(([ctx, s, e]) => {
           ctx.strokeStyle = `rgba(255,255,255,${al})`; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.ellipse(geo.cx, yc, r, r * geo.k, 0, s + (off % 0.6), e - 0.3 + (off % 0.6)); ctx.stroke();
+          ctx.setLineDash([r * 0.5, r * 0.22]); ctx.lineDashOffset = -off * r * 0.4;
+          ctx.beginPath(); ctx.ellipse(geo.cx, yc, r, r * geo.k, 0, s, e); ctx.stroke(); ctx.setLineDash([]);
         });
       }
       // водоворот в горловине
       xf.save(); xf.translate(geo.cx, geo.ay); xf.scale(1, geo.k * 1.4);
       for (let k = 0; k < 4; k++) {
         xf.strokeStyle = `rgba(232,48,46,${0.35 - k * 0.06})`; xf.lineWidth = 1.5; xf.beginPath();
-        for (let j = 0; j <= 30; j++) { const f = j / 30; const ang = spin * 6 + k * Math.PI / 2 + f * 4; const rr = geo.r1 * 1.6 * (1 - f); xf.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
+        for (let j = 0; j <= 30; j++) { const f = j / 30; const ang = spin * 6 + k * Math.PI / 2 + f * 4; const rr = geo.r1 * 1.25 * (1 - f); xf.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
         xf.stroke();
       }
       xf.restore();
@@ -229,7 +232,7 @@
       }
     };
     requestAnimationFrame(loop);
-    return { setBoost: (v) => { boost = v; } };
+    return { setBoost: (v) => { boost = v; }, resize: size };
   }
 
   /* =================================================================
