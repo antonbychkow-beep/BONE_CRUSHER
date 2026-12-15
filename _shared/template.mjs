@@ -260,7 +260,7 @@ ${marquee(['Ozon', 'Яндекс Маркет', 'Гарантия 6 лет', 'Д
       ${['ozon', 'ym'].map((k) => shopCard(d, k)).join('\n      ')}
       ${stamp('stamp--buy')}
     </div>
-    <p class="note">Цена на&nbsp;площадке может отличаться от&nbsp;рекомендованной. Вопросы по&nbsp;товару: <a href="tel:${d.contacts.sales.tel}">${t(d.contacts.sales.phone)}</a>.</p>
+    <p class="note">Цена на&nbsp;площадке может отличаться от&nbsp;рекомендованной. <span class="note__q">Вопросы по&nbsp;товару: <a href="tel:${d.contacts.sales.tel}">${t(d.contacts.sales.phone)}</a>.</span></p>
   </div>
 </section>
 

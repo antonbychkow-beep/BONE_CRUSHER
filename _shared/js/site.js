@@ -123,7 +123,25 @@
     G.to('.buy__rings', { scale: 1.06, duration: 3, yoyo: true, repeat: -1, ease: 'sine.inOut' });
 
     initCrush({ G, ST });
+    headStamp();
   });
+
+  function headStamp() {
+    const st = $('.stamp--buy'), h = $('#buy h2'); if (!st || !h) return;
+    const box = h.parentElement; const home = st.parentElement;
+    const place = () => {
+      if (!isMobile()) { if (st.parentElement !== home) home.appendChild(st); st.style.left = st.style.top = ''; return; }
+      if (st.parentElement !== box) box.appendChild(st);
+      const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let n, hit = null;
+      while ((n = w.nextNode())) { const i = n.nodeValue.indexOf('910'); if (i >= 0) { hit = [n, i]; break; } }
+      if (!hit) return;
+      const r = document.createRange(); r.setStart(hit[0], hit[1] + 2); r.setEnd(hit[0], hit[1] + 3);
+      const q = r.getBoundingClientRect(), b = box.getBoundingClientRect();
+      st.style.left = Math.round(q.left - b.left + q.width * 0.8) + 'px';
+      st.style.top = Math.round(q.top - b.top - st.offsetHeight * 0.78) + 'px';
+    };
+    document.fonts.ready.then(() => setTimeout(place, 400)); addEventListener('resize', place); setTimeout(place, 1500);
+  }
 
   /* =================================================================
      Слово BONE CRUSHER точно по ширине контейнера
@@ -534,8 +552,11 @@
       ST.create({ trigger: sec, start: 'top top', end: '+=160%', pin: '.crush__pin', scrub: 0.6, onUpdate: (s) => set(s.progress), onRefresh: size });
     });
     mm.add('(max-width: 860px)', () => {
-      // таймер стартует, когда циферблат посередине экрана; пока анимация не закончится, экран держится
-      ST.create({ trigger: '.crush__dial', start: 'center 42%', end: '+=190%', pin: true, anticipatePin: 1, scrub: 0.8, onUpdate: (s) => set(s.progress), onRefresh: size });
+      // без закрепления: когда циферблат в середине экрана, запускается своя анимация, листать можно сразу
+      const o = { v: 0 };
+      const tw = G.to(o, { v: 1, duration: 7, ease: 'none', paused: true, onUpdate: () => set(o.v) });
+      ST.create({ trigger: '.crush__dial', start: 'center 58%', onEnter: () => tw.play(), onLeaveBack: () => { tw.pause(0); set(0); }, onRefresh: size });
+      return () => tw.kill();
     });
   }
 })();

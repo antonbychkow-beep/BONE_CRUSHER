@@ -475,3 +475,16 @@ b[data-roll]{white-space:nowrap} b[data-roll] span{font:inherit;color:inherit;le
   .dial__cap span{display:block;font-size:14px;line-height:1.45;color:rgba(255,255,255,.6);margin-top:8px}
 }
 @media (max-width:860px){.ftr__ph{white-space:nowrap;font-size:17px}}
+
+/* подвал: нижняя строка по сетке колонок */
+@media (min-width:861px){
+  .ftr__bot{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;align-items:center}
+  .ftr__bot p{grid-column:1 / 3}
+  .ftr__bot nav{display:contents}
+  .ftr__bot nav a{justify-self:start}
+}
+@media (max-width:860px){
+  .note__q{display:block;margin-top:6px}
+  .sec__head>div{position:relative}
+  .stamp--buy{position:absolute;left:0;top:0;right:auto;margin:0;z-index:6}
+}
