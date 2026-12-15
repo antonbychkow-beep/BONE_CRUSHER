@@ -3,7 +3,7 @@
 // Запуск: node build.mjs
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import render from './_shared/template.mjs';
+import render, { renderPolicy } from './_shared/template.mjs';
 
 const ROOT = '.';
 const models = readdirSync(ROOT, { withFileTypes: true })
@@ -13,5 +13,6 @@ const models = readdirSync(ROOT, { withFileTypes: true })
 for (const m of models) {
   const data = JSON.parse(readFileSync(join(ROOT, m, 'data.json'), 'utf8'));
   writeFileSync(join(ROOT, m, 'index.html'), render(data));
-  console.log(`✓ ${m}/index.html`);
+  writeFileSync(join(ROOT, m, 'policy.html'), renderPolicy(data));
+  console.log(`✓ ${m}/index.html, ${m}/policy.html`);
 }
