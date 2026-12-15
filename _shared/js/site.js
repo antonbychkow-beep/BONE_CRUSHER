@@ -90,8 +90,6 @@
     const heroST = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
     ST.create({ ...heroST, onUpdate: (s) => vortex && vortex.setBoost(s.progress) });
     G.to('.hero__product', { yPercent: 10, ease: 'none', scrollTrigger: heroST });
-    G.to('.hero__wm span:first-child', { xPercent: -14, opacity: 0.25, ease: 'none', scrollTrigger: heroST });
-    G.to('.hero__wm span:last-child', { xPercent: 10, opacity: 0.25, ease: 'none', scrollTrigger: heroST });
 
     /* ---------- заголовки: строки выезжают из-под маски ---------- */
     if (Split) document.fonts.ready.then(() => {
@@ -347,13 +345,16 @@
   function initVideo(getLenis) {
     const m = $('[data-modal]'); if (!m) return;
     const frame = $('.modal__frame', m);
-    const open = (src) => {
-      frame.innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock" allowfullscreen title="Видео"></iframe>`;
+    const open = (src, doc) => {
+      const lbl = doc ? 'Политика конфиденциальности' : 'Видео';
+      frame.innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock" allowfullscreen title="${lbl}"></iframe>`;
+      m.classList.toggle('modal--doc', !!doc); m.setAttribute('aria-label', lbl);
       m.hidden = false; document.documentElement.classList.add('is-locked'); const l = getLenis(); if (l) l.stop();
       $('.modal__x', m).focus();
     };
     const close = () => { m.hidden = true; frame.innerHTML = ''; document.documentElement.classList.remove('is-locked'); const l = getLenis(); if (l) l.start(); };
     $$('[data-video]').forEach((b) => b.addEventListener('click', () => open(b.dataset.video)));
+    $$('[data-policy]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); open(a.getAttribute('href'), true); }));
     $$('[data-modal-close]', m).forEach((b) => b.addEventListener('click', close));
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) close(); });
   }
@@ -402,6 +403,12 @@
     w.addEventListener('pointerleave', () => { mx = my = -1e4; });
 
     const T_BUILD = 2.2, T_HOLD = 6, T_CRUSH = 2.6;
+    const shine = (now) => {
+      const x = (((now / 1000) * 0.09) % 1.5 - 0.25) * W;
+      const g = ctx.createLinearGradient(x - W * 0.22, 0, x + W * 0.22, 0);
+      g.addColorStop(0, 'rgba(232,48,46,0)'); g.addColorStop(0.5, 'rgba(255,110,96,.75)'); g.addColorStop(1, 'rgba(232,48,46,0)');
+      ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+    };
     let last = performance.now();
     const loop = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now; requestAnimationFrame(loop);
@@ -425,6 +432,7 @@
         }
         if (moving) { disturbed = 0.4; ctx.fillStyle = '#fff'; for (const p of parts) ctx.fillRect(p.x, p.y, p.s, p.s); }
         else { disturbed -= dt; ctx.globalAlpha = 0.92; ctx.drawImage(off, 0, 0, W, H); ctx.globalAlpha = 1; }
+        shine(now);
         if (pt > T_HOLD && mx < -1e3) { phase = 'crush'; pt = 0; parts.forEach((p) => { p.vx = rnd(-1.2, 1.2); p.vy = rnd(-2.5, 0); }); }
       } else if (phase === 'crush') {
         // нож идёт справа налево, буквы рассыпаются в крошку и падают в «слив»

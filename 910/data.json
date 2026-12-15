@@ -13,7 +13,8 @@
     "video": "https://vk.com/video-103948812_456239067",
     "site": "https://bonecrusher.ru/catalog/bytovye-izmelchiteli/15-bone-crusher-model-bc-910/",
     "embed": "https://vk.com/video_ext.php?oid=-103948812&id=456239067&hd=2&autoplay=1",
-    "agreement": "https://bonecrusher.ru/polzovatelskoe-soglashenie/"
+    "agreement": "https://bonecrusher.ru/polzovatelskoe-soglashenie/",
+    "studio": ""
   },
   "hero": {
     "chips": [
@@ -401,7 +402,7 @@
   },
   "legal": {
     "company": "ООО «БОНКРАШЕР РУС»",
-    "copyright": "© 2001–2026 Bone Crusher. Эксклюзивный представитель Anaheim Marketing International. Все права защищены."
+    "copyright": "© 2001–2026 Bone Crusher. Все права защищены."
   },
   "marquee": [
     "Кости",

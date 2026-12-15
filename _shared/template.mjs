@@ -39,7 +39,7 @@ const head = (d, title, desc) => `<meta charset="utf-8">
 <link rel="stylesheet" href="${SH}/css/site.css">`;
 
 const cookie = () => `<div class="cookie" data-cookie role="dialog" aria-live="polite" aria-label="Уведомление о cookie" hidden>
-  <p>Мы используем cookie и&nbsp;Яндекс.Метрику, чтобы сайт работал удобнее. Подробнее — в&nbsp;<a href="policy.html">политике конфиденциальности</a>.</p>
+  <p>Мы используем cookie и&nbsp;Яндекс.Метрику, чтобы сайт работал удобнее. Подробнее — в&nbsp;<a href="policy.html" data-policy>политике конфиденциальности</a>.</p>
   <button type="button" class="btn btn--white" data-cookie-ok>Хорошо</button>
 </div>`;
 
@@ -57,7 +57,7 @@ const footer = (d) => `<footer class="ftr">
     </div>
     <div class="ftr__bot">
       <p>${nb(d.legal.copyright)}</p>
-      <nav aria-label="Документы"><a href="policy.html">Политика конфиденциальности</a><a href="${esc(d.links.agreement)}" target="_blank" rel="noopener">Пользовательское соглашение</a><button type="button" data-cookie-open>Настройки cookie</button></nav>
+      <nav aria-label="Документы"><a href="${esc(d.links.studio || '#')}" target="_blank" rel="noopener">Создание сайта</a><a href="policy.html" data-policy>Политика конфиденциальности</a></nav>
     </div>
   </div>
 </footer>`;
@@ -105,7 +105,7 @@ ${head(d, d.meta.title, d.meta.description)}
       <div class="hero__product"><img src="img/product.webp" alt="Измельчитель Bone Crusher ${esc(d.modelFull)}" width="442" height="808" fetchpriority="high"></div>
       <canvas class="vx-canvas vx-canvas--front" aria-hidden="true"></canvas>
       <div class="vx-items" aria-hidden="true">
-        ${['bone', 'shrimp', 'apple', 'lemon', 'egg', 'bone', 'apple'].map((n) => `<img class="vx-item vx-item--${n}" src="${SH}/img/${n}.webp" alt="" draggable="false">`).join('\n        ')}
+        ${['bone', 'banana', 'shrimp', 'corn', 'apple', 'melon', 'lemon', 'potato', 'egg', 'orange', 'bone', 'apple', 'banana', 'melon'].map((n) => `<img class="vx-item vx-item--${n}" src="${SH}/img/${n}.webp" alt="" draggable="false">`).join('\n        ')}
       </div>
       <div class="float float--price" data-float>
         <img src="img/product.webp" alt="" width="44" height="80">
@@ -242,7 +242,7 @@ ${marquee(d.marquee)}
     </ul>
   </div>
   <div class="wrap rv__nav"><div class="rv__bar"><i data-rvbar></i></div>
-    <button type="button" class="rv__arr" data-rv="-1" aria-label="Предыдущий отзыв">←</button><button type="button" class="rv__arr" data-rv="1" aria-label="Следующий отзыв">→</button></div>
+    <button type="button" class="rv__arr" data-rv="-1" aria-label="Предыдущий отзыв">${down}</button><button type="button" class="rv__arr" data-rv="1" aria-label="Следующий отзыв">${down}</button></div>
 </section>
 
 ${marquee(['Ozon', 'Яндекс Маркет', 'Гарантия 6 лет', 'Доставка по России', 'Оригинал Bone Crusher'], 'mq--red')}
@@ -273,7 +273,7 @@ ${footer(d)}
 
 <div class="modal" data-modal hidden>
   <div class="modal__bg" data-modal-close></div>
-  <div class="modal__box" role="dialog" aria-modal="true" aria-label="Видео ${esc(d.model)}">
+  <div class="modal__box" role="dialog" aria-modal="true" aria-label="Окно">
     <button type="button" class="modal__x" data-modal-close aria-label="Закрыть">×</button>
     <div class="modal__frame"></div>
   </div>
@@ -318,14 +318,14 @@ export function renderPolicy(d) {
 ${head(d, `Политика конфиденциальности — Bone Crusher ${d.model}`, 'Политика обработки персональных данных и использования cookie.')}
 <meta name="robots" content="noindex">
 </head>
-<body class="page-doc">
+<body class="page-doc"><script>if(top!==self)document.documentElement.classList.add("is-embed")</script>
 <header class="hdr is-solid">
   <div class="wrap hdr__in">
     <a class="hdr__logo" href="./" aria-label="На главную"><img src="${SH}/img/logo-white.svg" alt="Bone Crusher" width="168" height="28"></a>
     <a class="btn btn--red hdr__buy" href="./#buy">Купить <span class="btn__ic">${arrow}</span></a>
   </div>
 </header>
-<main class="doc wrap">
+<main class="pdoc wrap">
   <p class="lbl">Документы</p>
   <h1 class="h2">Политика конфиденциальности</h1>
   <p>Настоящая политика описывает, как ${nb(d.legal.company)} (далее — Компания) обрабатывает данные посетителей сайта ${nb(d.model)}.</p>
