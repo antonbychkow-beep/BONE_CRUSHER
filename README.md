@@ -3,18 +3,17 @@
 Три однотипных лендинга измельчителей Bone Crusher с переходом на маркетплейсы (Ozon, Яндекс Маркет).
 
 ```
-Bone-Crusher/
-  _shared/            общее для всех моделей
-    template.mjs      шаблон страницы (HTML)
-    css/site.css      стили (десктоп + мобилка)
-    js/site.js        анимации: GSAP, ScrollTrigger, SplitText, Lenis
-    img/              логотип, отходы для анимации, логотипы маркетплейсов
-  910/                BC 910 AS
-    data.json         тексты, цены, характеристики, отзывы, ссылки
-    img/              фото модели и технологий
-    index.html        собранная страница (не править руками)
-  810/, 610/          следующие модели — по образцу 910
-build.mjs             сборка index.html для всех моделей
+_shared/            общее для всех моделей
+  template.mjs      шаблон страницы (HTML)
+  css/site.css      стили (десктоп + мобилка)
+  js/site.js        анимации: GSAP, ScrollTrigger, SplitText, Lenis
+  img/              логотип, отходы для анимации, логотипы маркетплейсов
+910/                BC 910 AS — https://antonbychkow-beep.github.io/BONE_CRUSHER/910/
+  data.json         тексты, цены, характеристики, отзывы, ссылки
+  img/              фото модели и технологий
+  index.html        собранная страница (не править руками)
+810/, 610/          следующие модели — по образцу 910
+build.mjs           сборка index.html для всех моделей
 ```
 
 ## Как собрать
@@ -38,4 +37,4 @@ node build.mjs
 
 ## Публикация
 
-GitHub Pages из корня ветки `main`. Корневой `index.html` ведёт на `Bone-Crusher/910/`. Файл `.nojekyll` нужен, чтобы отдавалась папка `_shared`.
+GitHub Pages из корня ветки `main`. Корневой `index.html` ведёт на `910/`. Файл `.nojekyll` нужен, чтобы отдавалась папка `_shared`.
