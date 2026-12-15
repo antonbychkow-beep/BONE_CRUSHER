@@ -110,7 +110,7 @@
     $$('[data-pop]').forEach((el) => G.from(el, { scale: 0, rotation: -60, duration: 1.2, ease: 'back.out(2)', scrollTrigger: { trigger: el, start: 'top 85%' } }));
 
     /* ---------- технологии ---------- */
-    G.from('.tech__prod', { y: 80, scale: 0.85, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.tech__grid', start: 'top 75%' } });
+    G.from('.tech__prod', { y: 80, scale: 0.85, opacity: 0, duration: 1.4, ease: 'expo.out', onComplete: () => window.__techDraw && window.__techDraw(), scrollTrigger: { trigger: '.tech__grid', start: 'top 75%' } });
     G.from('.hot', { scale: 0, duration: 0.6, stagger: 0.12, ease: 'back.out(3)', scrollTrigger: { trigger: '.tech__grid', start: 'top 55%' } });
     G.from('.tech__lines', { opacity: 0, duration: 1.2, scrollTrigger: { trigger: '.tech__grid', start: 'top 50%' } });
     G.from('.tech__float', { y: 40, rotation: 8, opacity: 0, duration: 1, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.tech__grid', start: 'top 55%' } });
@@ -224,8 +224,8 @@
         p.t += dt * 0.075 * p.sp * speed; p.a += dt * (0.7 + p.t * p.t * 5) * speed; p.rot += dt * p.rs * speed;
         if (p.t >= 1) { p.t = 0; p.a = rnd(0, Math.PI * 2); }
         const q = pos(p.t, p.a);
-        const sc = lerp(1, 0.12, Math.pow(p.t, 1.4));
-        const op = p.t < 0.07 ? p.t / 0.07 : p.t > 0.9 ? Math.max(0, (1 - p.t) / 0.1) : 1;
+        const sc = lerp(1, 0.22, Math.pow(p.t, 1.3));
+        const op = p.t < 0.07 ? p.t / 0.07 : p.t > 0.93 ? Math.max(0, (1 - p.t) / 0.07) : 1;
         p.el.style.zIndex = q.front || p.t > 0.88 ? 6 : 4;
         p.el.style.opacity = op;
         p.el.style.transform = `translate(${q.x}px, ${q.y}px) translate(-50%,-50%) scale(${sc}) rotate(${p.rot}rad)`;
@@ -290,18 +290,26 @@
     const draw = () => {
       svg.innerHTML = ''; if (isMobile() || innerWidth <= 1100) return;
       const g = grid.getBoundingClientRect();
-      hots.forEach((h) => {
-        const i = +h.dataset.hot; const c = cards.find((x) => +x.dataset.card === i); if (!c) return;
+      const pr0 = $('.tech__prod', grid).getBoundingClientRect(); const mid = pr0.left + pr0.width / 2;
+      const side = (list, fn, left) => list.filter((e) => (fn(e) < mid) === left).sort((u, v) => u.getBoundingClientRect().top - v.getBoundingClientRect().top);
+      const pairs = [];
+      [true, false].forEach((L) => {
+        const hs = side(hots, (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }, L);
+        const cs = side(cards, (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }, L);
+        hs.forEach((h, k) => { if (cs[k]) pairs.push([h, cs[k]]); });
+      });
+      pairs.forEach(([h, c]) => {
+        h._card = c;
         const hr = h.getBoundingClientRect(), cr = c.getBoundingClientRect();
         const x1 = hr.left + hr.width / 2 - g.left, y1 = hr.top + hr.height / 2 - g.top;
         const left = cr.left + cr.width / 2 < hr.left;
         const x2 = (left ? cr.right : cr.left) - g.left, y2 = cr.top + cr.height / 2 - g.top;
-        const mxp = (x1 + x2) / 2;
-        const p = document.createElementNS(NS, 'path'); p.setAttribute('d', `M${x1},${y1} C${mxp},${y1} ${mxp},${y2} ${x2},${y2}`); svg.appendChild(p);
+        const pr = $('.tech__prod', grid).getBoundingClientRect(); const px = left ? pr.left - g.left + 14 : pr.right - g.left - 14;
+        const p = document.createElementNS(NS, 'path'); p.setAttribute('d', `M${x1},${y1} L${px},${y2} L${x2},${y2}`); svg.appendChild(p);
         const dot = document.createElementNS(NS, 'circle'); dot.setAttribute('cx', x2); dot.setAttribute('cy', y2); dot.setAttribute('r', 4); svg.appendChild(dot);
       });
     };
-    draw(); addEventListener('resize', draw); new ResizeObserver(draw).observe(grid);
+    window.__techDraw = draw; draw(); addEventListener('resize', draw); new ResizeObserver(draw).observe(grid);
     $$('img', grid).forEach((im) => im.addEventListener('load', draw));
     // карточка подсвечивается, когда скан проходит её точку
     let vis = false; new IntersectionObserver(([e]) => { vis = e.isIntersecting; }).observe(grid);
@@ -311,7 +319,7 @@
       hots.forEach((h) => {
         const r = h.getBoundingClientRect(); const on = Math.abs(r.top + 7 - sy) < 36;
         h.classList.toggle('is-on', on);
-        const c = cards.find((x) => +x.dataset.card === +h.dataset.hot); if (c) c.classList.toggle('is-hot', on);
+        if (h._card) h._card.classList.toggle('is-hot', on);
       });
     };
     requestAnimationFrame(loop);

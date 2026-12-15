@@ -12,7 +12,9 @@ const models = readdirSync(ROOT, { withFileTypes: true })
 
 for (const m of models) {
   const data = JSON.parse(readFileSync(join(ROOT, m, 'data.json'), 'utf8'));
-  writeFileSync(join(ROOT, m, 'index.html'), render(data));
-  writeFileSync(join(ROOT, m, 'policy.html'), renderPolicy(data));
+  const V = Date.now().toString(36);
+  const bust = (h) => h.replace(/((?:src|href)="(?!https?:|\/\/|data:)[^"?#]+\.(?:css|js|webp|svg|jpg|png))"/g, `$1?v=${V}"`);
+  writeFileSync(join(ROOT, m, 'index.html'), bust(render(data)));
+  writeFileSync(join(ROOT, m, 'policy.html'), bust(renderPolicy(data)));
   console.log(`✓ ${m}/index.html, ${m}/policy.html`);
 }
