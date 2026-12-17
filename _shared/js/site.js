@@ -349,16 +349,6 @@
     const bar = $('[data-rvbar]');
     const upd = () => { const max = el.scrollWidth - el.clientWidth; const vis = el.clientWidth / el.scrollWidth; bar.style.width = vis * 100 + '%'; bar.style.left = (max > 0 ? (el.scrollLeft / max) * (1 - vis) * 100 : 0) + '%'; };
     el.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
-    // мобилка: высота ленты подстраивается под отзыв, который сейчас перед глазами
-    const fit = () => {
-      if (!isMobile()) { el.style.height = ''; return; }
-      const cards = $$('.rv__card', el); if (!cards.length) return;
-      const x = el.scrollLeft + parseFloat(getComputedStyle(el).paddingLeft || 0) + 20; let cur = cards[0];
-      cards.forEach((c) => { if (c.offsetLeft <= x) cur = c; });
-      el.style.height = cur.offsetHeight + 'px';
-    };
-    el.addEventListener('scroll', fit, { passive: true }); addEventListener('resize', fit); fit(); setTimeout(fit, 800);
-    if (document.fonts) document.fonts.ready.then(fit);
     let down = false, sx = 0, sl = 0, moved = false;
     el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = el.scrollLeft; el.classList.add('is-drag'); });
     addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 3) moved = true; el.scrollLeft = sl - dx; });

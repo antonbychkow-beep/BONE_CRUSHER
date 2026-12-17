@@ -425,7 +425,6 @@ b[data-roll]{white-space:nowrap} b[data-roll] span{font:inherit;color:inherit;le
   .spec[open] summary i::after{transform:rotate(0)}
   .spec dl{padding-bottom:10px}
   .spec dl div{font-size:13px}
-  .rv{overflow-y:hidden;transition:height .45s var(--ease)}
   .rv__track{align-items:flex-start;gap:14px}
   .rv__card,.rv__card:first-child{width:84vw;min-height:0;padding:20px 22px 22px}
   .rv__q{height:40px;font-size:64px}
