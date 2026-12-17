@@ -21,10 +21,15 @@ const down = `<svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true
 const mpName = (k) => (k === 'ozon' ? 'Ozon' : 'Яндекс Маркет');
 const mpImg = (k) => `${SH}/img/${k === 'ozon' ? 'ozon' : 'ymarket'}.webp`;
 
-// Штамп «6 лет»: плашка стоит, вращается только пунктирное кольцо с текстом
-const stamp = (cls = '') => `<div class="stamp ${cls}">
+const yrs = (n) => (/1\d$/.test(n) || !/[1-4]$/.test(n) ? 'лет' : /1$/.test(n) ? 'год' : 'года');
+const W = (d) => String(d.warranty || 6);
+// Ширина/высота вырезки прибора (img/product.webp)
+const PS = (d) => d.productSize || [442, 808];
+
+// Штамп «N лет»: плашка стоит, вращается только пунктирное кольцо с текстом
+const stamp = (cls = '', w = 6) => `<div class="stamp ${cls}">
       <svg class="stamp__ring" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="72" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 6"/></svg>
-      <b>6&nbsp;лет</b><small>гарантия<br>производителя</small>
+      <b>${w}&nbsp;${yrs(w)}</b><small>гарантия<br>производителя</small>
     </div>`;
 
 const head = (d, title, desc) => `<meta charset="utf-8">
@@ -69,6 +74,8 @@ const marquee = (words, cls = '') => {
 
 export default function render(d) {
   const t = nb;
+  const [pw, ph] = PS(d);
+  const hots = (d.tech.hots || [[24, 30], [28, 62], [76, 44], [74, 9]]);
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -102,17 +109,17 @@ ${head(d, d.meta.title, d.meta.description)}
     <div class="hero__stage" data-vortex>
       <div class="hero__floor" aria-hidden="true"></div>
       <canvas class="vx-canvas vx-canvas--back" aria-hidden="true"></canvas>
-      <div class="hero__product"><img src="img/product.webp" alt="Измельчитель Bone Crusher ${esc(d.modelFull)}" width="442" height="808" fetchpriority="high"></div>
+      <div class="hero__product" style="--ar:${pw}/${ph}"><img src="img/product.webp" alt="Измельчитель Bone Crusher ${esc(d.modelFull)}" width="${pw}" height="${ph}" fetchpriority="high"></div>
       <canvas class="vx-canvas vx-canvas--front" aria-hidden="true"></canvas>
       <div class="vx-items" aria-hidden="true">
         ${['bone', 'shrimp', 'apple', 'lemon', 'egg', 'bone', 'apple'].map((n) => `<img class="vx-item vx-item--${n}" src="${SH}/img/${n}.webp" alt="" draggable="false">`).join('\n        ')}
       </div>
       <div class="float float--price" data-float>
-        <img src="img/product.webp" alt="" width="44" height="80">
+        <img src="img/product.webp" alt="" width="${Math.round(80 * pw / ph)}" height="80">
         <div><small>РРЦ · ${t(d.modelFull)}</small><b>${t(d.price)} ₽</b>
         <span class="float__mp"><img src="${SH}/img/ozon.webp" alt="Ozon" width="64" height="14"><img src="${SH}/img/ymarket.webp" alt="Яндекс Маркет" width="74" height="14"></span></div>
       </div>
-      ${stamp('stamp--hero')}
+      ${stamp('stamp--hero', W(d))}
       <div class="float float--sticker" data-float><b>${t(d.hero.sticker[0])}</b><small>${t(d.hero.sticker[1])}</small></div>
     </div>
     <div class="hero__content">
@@ -139,9 +146,9 @@ ${marquee(d.marquee)}
       <svg class="tech__lines" aria-hidden="true"></svg>
       <div class="tech__col">${d.tech.items.slice(0, 2).map((x, i) => techCard(x, i)).join('')}</div>
       <div class="tech__center">
-        <div class="tech__prod"><img src="img/product.webp" alt="" width="442" height="808" loading="lazy">
+        <div class="tech__prod" style="--k:${Math.min(1, (pw / ph) / (442 / 808)).toFixed(3)}"><img src="img/product.webp" alt="" width="${pw}" height="${ph}" loading="lazy">
           <i class="tech__scan" aria-hidden="true"></i>
-          <i class="hot" data-hot="0" style="--x:24%;--y:30%"></i><i class="hot" data-hot="1" style="--x:28%;--y:62%"></i><i class="hot" data-hot="2" style="--x:76%;--y:44%"></i><i class="hot" data-hot="3" style="--x:74%;--y:9%"></i>
+          ${hots.map(([x, y], i) => `<i class="hot" data-hot="${i}" style="--x:${x}%;--y:${y}%"></i>`).join('')}
         </div>
         <div class="tech__float"><b data-count>${esc(d.tech.float[0])}</b><small>${t(d.tech.float[1])}</small></div>
       </div>
@@ -226,14 +233,14 @@ ${marquee(d.marquee)}
 </section>
 
 <!-- 06 REVIEWS -->
-<section class="sec sec--light reviews" id="reviews">
+<section class="sec sec--light reviews${(d.reviews.items || []).length ? '' : ' reviews--empty'}" id="reviews">
   <div class="wrap sec__head">
-    <div><p class="lbl">Отзывы</p><h2 class="h2" data-split>Говорят те,<br>у&nbsp;кого уже стоит</h2></div>
+    <div><p class="lbl">Отзывы</p><h2 class="h2" data-split>${(d.reviews.items || []).length ? 'Говорят те,<br>у&nbsp;кого уже стоит' : 'Что говорят<br>покупатели'}</h2>${(d.reviews.items || []).length ? '' : `<p class="lead lead--dark rv__empty">Реальные отзывы о&nbsp;${t(d.model)} — на&nbsp;карточках товара в&nbsp;Ozon и&nbsp;Яндекс&nbsp;Маркете.</p>`}</div>
     <div class="reviews__all">
       ${['ozon', 'ym'].map((k) => `<a class="pill" href="${esc(d.links[k])}" target="_blank" rel="noopener">Все отзывы на <img src="${mpImg(k)}" alt="${mpName(k)}" width="${k === 'ozon' ? 100 : 116}" height="22">${arrow}</a>`).join('\n      ')}
     </div>
   </div>
-  <div class="rv" data-drag>
+${(d.reviews.items || []).length ? `  <div class="rv" data-drag>
     <ul class="rv__track">
       ${d.reviews.items.map((r, i) => `<li class="rv__card ${i === 0 ? 'rv__card--dark' : ''}">
         <span class="rv__q" aria-hidden="true">«</span><small class="rv__m">${esc(r.src)}</small>
@@ -244,9 +251,9 @@ ${marquee(d.marquee)}
   </div>
   <div class="wrap rv__nav"><div class="rv__bar"><i data-rvbar></i></div>
     <button type="button" class="rv__arr" data-rv="-1" aria-label="Предыдущий отзыв">${down}</button><button type="button" class="rv__arr" data-rv="1" aria-label="Следующий отзыв">${down}</button></div>
-</section>
+` : ''}</section>
 
-${marquee(['Ozon', 'Яндекс Маркет', 'Гарантия 6 лет', 'Доставка по России', 'Оригинал Bone Crusher'], 'mq--red')}
+${marquee(['Ozon', 'Яндекс Маркет', `Гарантия ${W(d)} ${yrs(W(d))}`, 'Доставка по России', 'Оригинал Bone Crusher'], 'mq--red')}
 
 <!-- 07 BUY -->
 <section class="sec sec--dark buy" id="buy">
@@ -258,7 +265,7 @@ ${marquee(['Ozon', 'Яндекс Маркет', 'Гарантия 6 лет', 'Д
     </div>
     <div class="shops">
       ${['ozon', 'ym'].map((k) => shopCard(d, k)).join('\n      ')}
-      ${stamp('stamp--buy')}
+      ${stamp('stamp--buy', W(d))}
     </div>
     <p class="note">Цена на&nbsp;площадке может отличаться от&nbsp;рекомендованной. <span class="note__q">Вопросы по&nbsp;товару: <a href="tel:${d.contacts.sales.tel}">${t(d.contacts.sales.phone)}</a>.</span></p>
   </div>
@@ -306,7 +313,7 @@ function shopCard(d, k) {
         <span class="shop__plate"></span><img class="shop__prod" src="img/product.webp" alt="" loading="lazy">
         <small class="lbl lbl--ink">${nb(d.modelFull)} · РРЦ</small>
         <b class="shop__price">${nb(d.price)} ₽</b>
-        <ul><li>Доставка по&nbsp;России</li><li>Отзывы покупателей</li><li>Гарантия 6&nbsp;лет</li></ul>
+        <ul><li>Доставка по&nbsp;России</li><li>Отзывы покупателей</li><li>Гарантия ${W(d)}&nbsp;${yrs(W(d))}</li></ul>
         <span class="shop__btn">Открыть на&nbsp;${ozon ? 'Ozon' : 'Маркете'} <i>${arrow}</i></span>
       </a>`;
 }

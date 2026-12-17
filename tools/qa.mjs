@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 
 const model = process.argv[2] || '910';
 const base = process.argv[3] || 'http://localhost:8765';
-const out = new URL('./qa-out/', import.meta.url).pathname;
+const out = new URL(`./qa-out/${model}/`, import.meta.url).pathname;
 mkdirSync(out, { recursive: true });
 
 const sections = ['#tech', '#crush', '#about', '#specs', '#reviews', '#buy', '.ftr'];

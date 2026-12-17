@@ -133,7 +133,7 @@
       if (!isMobile()) { if (st.parentElement !== home) home.appendChild(st); st.style.left = st.style.top = ''; return; }
       if (st.parentElement !== box) box.appendChild(st);
       const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let n, hit = null;
-      while ((n = w.nextNode())) { const i = n.nodeValue.indexOf('910'); if (i >= 0) { hit = [n, i]; break; } }
+      while ((n = w.nextNode())) { const mm = /\d{3}/.exec(n.nodeValue); const i = mm ? mm.index : -1; if (i >= 0) { hit = [n, i]; break; } }
       if (!hit) return;
       const r = document.createRange(); r.setStart(hit[0], hit[1] + 2); r.setEnd(hit[0], hit[1] + 3);
       const q = r.getBoundingClientRect(), b = box.getBoundingClientRect();
