@@ -105,7 +105,7 @@ ${head(d, d.meta.title, d.meta.description)}
 <!-- 01 HERO -->
 <section class="hero" id="top" data-hero>
   <div class="wrap hero__in">
-    <div class="hero__wm" aria-hidden="true" data-fit><span>BONE</span> <span>CRUSHER</span></div>
+    <div class="hero__wm" aria-hidden="true" data-fit><span>BONE</span> <span>CRUSHER</span> <span class="wm-model">${esc(d.model.replace(/^BC\s*/, ''))}</span></div>
     <div class="hero__stage" data-vortex>
       <div class="hero__floor" aria-hidden="true"></div>
       <canvas class="vx-canvas vx-canvas--back" aria-hidden="true"></canvas>

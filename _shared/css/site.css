@@ -67,6 +67,7 @@ b[data-roll]{white-space:nowrap} b[data-roll] span{font:inherit;color:inherit;le
 .hero{position:relative;overflow:hidden;padding-top:var(--hdr);background:radial-gradient(42% 38% at 72% 92%,rgba(232,48,46,.28),transparent 70%),radial-gradient(60% 50% at 70% 30%,rgba(255,255,255,.05),transparent 70%),var(--ink)}
 .hero__in{position:relative;min-height:max(calc(100svh - var(--hdr)),700px)}
 .hero__wm{position:relative;z-index:1;margin-top:6px;font:900 calc((min(100vw,1440px) - 2*var(--pad))/7.45)/.92 var(--f-head);letter-spacing:-.035em;white-space:nowrap;user-select:none}
+.hero__wm .wm-model{background:linear-gradient(180deg,#ff5a57 10%,#C8201F 95%)!important;-webkit-background-clip:text!important;background-clip:text!important}
 .hero__wm span{display:inline-block;background:linear-gradient(180deg,#fff 10%,#6f7276 95%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.05em}
 .hero__stage{position:absolute;right:calc(-1 * var(--pad));top:0;bottom:0;width:60%;z-index:2}
 .hero__floor{position:absolute;left:50%;bottom:3%;width:70%;height:90px;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.85),transparent 70%)}
@@ -355,7 +356,10 @@ b[data-roll]{white-space:nowrap} b[data-roll] span{font:inherit;color:inherit;le
   .hdr__buy .btn__ic{width:28px;height:28px}
   .hero__in{display:flex;flex-direction:column;min-height:0}
   .hero__wm{font-size:calc((100vw - 40px)/4.3);line-height:.9;white-space:normal;margin-top:10px}
-  .hero__wm span{display:block}
+  .hero__wm{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.22em}
+  .hero__wm span{display:block;order:1}
+  .hero__wm .wm-model{order:2}
+  .hero__wm span:nth-child(2){order:3;flex-basis:100%}
   .hero__stage{position:relative;right:auto;width:calc(100% + 40px);margin:-70px -20px 0;height:min(118vw,500px)}
   .hero__product{height:64%;bottom:5%}
   .vx-item{height:80px}.vx-item--bone{height:96px}.vx-item--shrimp{height:90px}.vx-item--egg{height:52px}
