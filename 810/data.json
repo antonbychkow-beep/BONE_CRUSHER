@@ -164,8 +164,8 @@
     "img": "kitchen.webp",
     "videoThumb": "tech-bioshield.webp",
     "sticker": [
-      "57",
-      "дБ уровень шума"
+      "57<span>дБ</span>",
+      "уровень<br>шума"
     ],
     "points": [
       [
