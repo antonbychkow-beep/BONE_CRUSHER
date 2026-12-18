@@ -137,8 +137,8 @@
       if (!hit) return;
       const r = document.createRange(); r.setStart(hit[0], hit[1] + 2); r.setEnd(hit[0], hit[1] + 3);
       const q = r.getBoundingClientRect(), b = box.getBoundingClientRect();
-      st.style.left = Math.round(q.left - b.left + q.width * 0.8) + 'px';
-      st.style.top = Math.round(q.top - b.top - st.offsetHeight * 0.78) + 'px';
+      st.style.left = Math.round(q.left - b.left + q.width * 0.8 - 14) + 'px';
+      st.style.top = Math.round(q.top - b.top - st.offsetHeight * 1.2) + 'px';
     };
     document.fonts.ready.then(() => setTimeout(place, 400)); addEventListener('resize', place); setTimeout(place, 1500);
   }
