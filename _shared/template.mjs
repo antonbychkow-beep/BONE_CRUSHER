@@ -206,6 +206,7 @@ ${marquee(d.marquee)}
   </div>
   <div class="wrap">
     <ul class="points">${d.about.points.map(([h, p], i) => `<li data-reveal><small>${pad(i)}</small><b>${t(h)}</b><span>${t(p)}</span></li>`).join('')}</ul>
+    ${d.about.extras ? aboutExtras(d.about.extras) : ''}
   </div>
 </section>
 
@@ -304,6 +305,19 @@ ${cookie()}
       <div><p class="lbl">${t(x.key)}</p><h3>${t(x.title)}</h3><p>${t(x.text)}</p></div>
     </article>`;
   }
+}
+
+function aboutExtras(x) {
+  const t = nb;
+  return `<div class="extras">
+      <article class="xcard xcard--dark" data-reveal>
+        <div class="xcard__txt"><p class="lbl">${t(x.scrappy.key)}</p><h3>${t(x.scrappy.title)}</h3>
+          <ol>${x.scrappy.items.map(([h, p], i) => `<li><small>${pad(i)}</small><b>${t(h)}</b><span>${t(p)}</span></li>`).join('')}</ol></div>
+        <img src="img/${esc(x.scrappy.img)}" alt="Mr. Scrappy" width="${x.scrappy.size[0]}" height="${x.scrappy.size[1]}" loading="lazy">
+      </article>
+      <article class="xcard" data-reveal><p class="lbl">${t(x.bolts.key)}</p><h3>${t(x.bolts.title)}</h3><p>${t(x.bolts.text)}</p></article>
+      <article class="xcard xcard--wide" data-reveal><p class="lbl">${t(x.company.key)}</p><p>${t(x.company.text)}</p></article>
+    </div>`;
 }
 
 function shopCard(d, k) {
