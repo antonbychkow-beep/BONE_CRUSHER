@@ -406,7 +406,7 @@ ${cookie()}
 `;
 }
 
-// Корень сайта: переход на 910 + своя обложка (роботы мессенджеров по переходу не ходят)
+// Корень сайта: переход на 910 + обложка 910 (роботы мессенджеров по переходу не ходят)
 export function renderRoot() {
   const title = 'Измельчители пищевых отходов Bone Crusher BC 910, 810, 610';
   const desc = 'Измельчители пищевых отходов Bone Crusher для кухонной мойки: BC 910, BC 810 и BC 610. Купить на Ozon и Яндекс Маркете.';
@@ -417,7 +417,7 @@ export function renderRoot() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${desc}">
-${social(`${SITE}/`, title, desc, '_shared/img/og.jpg', 'Измельчители Bone Crusher BC 910, 810 и 610')}
+${social(`${SITE}/`, title, desc, '910/img/og.jpg', 'Измельчитель Bone Crusher BC 910')}
 <link rel="icon" href="_shared/img/favicon.svg" type="image/svg+xml">
 <meta http-equiv="refresh" content="0; url=910/">
 </head>

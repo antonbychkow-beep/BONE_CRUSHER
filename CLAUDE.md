@@ -131,7 +131,7 @@ GitHub Pages: Deploy from branch → `main` → `/ (root)`. Публикация
    © слева, «Создание сайта» под колонкой «Купить», ссылки на политику и согласие (друг под другом) под «Bone Crusher».
 10. Политика и согласие на обработку ПДн открываются в модалке (iframe на `policy.html` / `consent.html`; тексты — дословно
     с bonecrusher.ru, лежат в `_shared/legal/`, не перефразировать; при встраивании добавляется класс `is-embed`),
-    уведомление о cookie (`localStorage bc_cookie_ok`), на мобилке — липкая нижняя плашка «Ozon / Маркет».
+    уведомление о cookie (`localStorage bc_cookie_ok_v2`), на мобилке — липкая нижняя плашка «Ozon / Маркет».
 
 Библиотеки (CDN jsdelivr): GSAP 3.13 + ScrollTrigger + SplitText, Lenis 1.1.20 (плавный скролл **только десктоп**).
 Остальное — canvas 2D и CSS. Страница политики грузит только `site.js` (без GSAP) — код должен работать и без GSAP.
