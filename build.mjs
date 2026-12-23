@@ -3,7 +3,7 @@
 // Запуск: node build.mjs
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import render, { renderLegal, DOCS } from './_shared/template.mjs';
+import render, { renderLegal, renderRoot, DOCS, SITE } from './_shared/template.mjs';
 
 const ROOT = '.';
 const models = readdirSync(ROOT, { withFileTypes: true })
@@ -18,3 +18,12 @@ for (const m of models) {
   for (const key of Object.keys(DOCS)) writeFileSync(join(ROOT, m, `${key}.html`), bust(renderLegal(data, key)));
   console.log(`✓ ${m}/index.html, ${m}/policy.html, ${m}/consent.html`);
 }
+
+writeFileSync(join(ROOT, 'index.html'), renderRoot());
+writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${models.map((m) => `  <url><loc>${SITE}/${m}/</loc></url>`).join('\n')}
+</urlset>
+`);
+writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+console.log('✓ index.html, sitemap.xml, robots.txt');

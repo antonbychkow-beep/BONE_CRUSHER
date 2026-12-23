@@ -50,8 +50,9 @@ https://antonbychkow-beep.github.io/BONE_CRUSHER/910/ · …/810/ · …/610/
 ```
 CLAUDE.md           этот файл
 README.md           краткая шпаргалка
-build.mjs           сборка: для каждой папки с data.json пишет index.html и policy.html
-index.html          редирект на 910/ (корень сайта)
+build.mjs           сборка: страницы моделей (index, policy, consent) + корневой index.html, sitemap.xml, robots.txt
+index.html          редирект на 910/ с обложкой для превью (генерируется build.mjs)
+tools/og.mjs        обложки для превью ссылок: после смены фото или H1 → node tools/og.mjs && node build.mjs
 .nojekyll           ОБЯЗАТЕЛЕН: иначе GitHub Pages не отдаёт папку _shared
 _shared/
   template.mjs      HTML-шаблон: render(d) и renderPolicy(d) + функция nb()
@@ -134,6 +135,11 @@ GitHub Pages: Deploy from branch → `main` → `/ (root)`. Публикация
 
 Библиотеки (CDN jsdelivr): GSAP 3.13 + ScrollTrigger + SplitText, Lenis 1.1.20 (плавный скролл **только десктоп**).
 Остальное — canvas 2D и CSS. Страница политики грузит только `site.js` (без GSAP) — код должен работать и без GSAP.
+
+## SEO
+
+canonical, Open Graph, JSON-LD Product — в `_shared/template.mjs`; адрес сайта — константа `SITE` (сменить при переезде на домен).
+На каждой странице один H1. Счётчика Яндекс.Метрики в коде пока нет, хотя cookie-окно и политика его упоминают.
 
 ## Грабли, на которые уже наступали (не повторять)
 

@@ -382,7 +382,7 @@
   ================================================================= */
   function initCookie() {
     const c = $('[data-cookie]'); if (!c) return;
-    const KEY = 'bc_cookie_ok';
+    const KEY = 'bc_cookie_ok_v2';
     let ok = false; try { ok = localStorage.getItem(KEY) === '1'; } catch (e) {}
     if (!ok) setTimeout(() => { c.hidden = false; }, 1200);
     $('[data-cookie-ok]', c).addEventListener('click', () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} c.hidden = true; });

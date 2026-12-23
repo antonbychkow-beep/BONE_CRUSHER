@@ -3,6 +3,7 @@
 
 // Неразрывные пробелы: короткие слова и предлоги не висят в конце строки.
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const SHORT = 'в|и|с|к|о|у|а|я|на|по|за|до|от|из|не|ни|для|при|без|под|над|про|или|но|же|как|об|со|во|это|все|всё|ещё|уже';
 const reShort = new RegExp(`(^|[\\s(«>])(${SHORT}) `, 'gi');
@@ -17,6 +18,38 @@ export const nb = (s = '') => String(s)
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const pad = (i) => String(i + 1).padStart(2, '0');
 const SH = '../_shared';
+// Адрес, по которому опубликован сайт (для canonical, og:image, sitemap). При переезде на домен поменять здесь.
+export const SITE = 'https://antonbychkow-beep.github.io/BONE_CRUSHER';
+// Метка по содержимому файла: мессенджеры перечитают обложку только когда она изменилась
+const hash = (path) => createHash('md5').update(readFileSync(new URL(`../${path}`, import.meta.url))).digest('hex').slice(0, 8);
+
+// Превью ссылки (Telegram, MAX, VK, WhatsApp) и canonical
+export const social = (url, title, desc, img, alt) => `<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bone Crusher">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${SITE}/${img}?v=${hash(img)}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(alt)}">
+<meta name="twitter:card" content="summary_large_image">`;
+
+// Разметка товара schema.org. Рейтинг не указываем: отзывы на сайте отобраны вручную.
+const jsonLd = (d) => JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: `Измельчитель пищевых отходов Bone Crusher ${d.modelFull}`,
+  description: d.meta.description,
+  image: [`${SITE}/${d.slug}/img/og.jpg`, `${SITE}/${d.slug}/img/product.webp`],
+  brand: { '@type': 'Brand', name: 'Bone Crusher' },
+  model: d.modelFull,
+  url: `${SITE}/${d.slug}/`,
+  offers: ['ozon', 'ym'].map((k) => ({ '@type': 'Offer', url: d.links[k], price: d.price.replace(/\D/g, ''), priceCurrency: 'RUB', seller: { '@type': 'Organization', name: mpName(k) } })),
+}).replace(/</g, '\\u003c');
 
 const arrow = `<svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.6"/></svg>`;
 const down = `<svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5" stroke="currentColor" stroke-width="1.6"/></svg>`;
@@ -40,6 +73,7 @@ const head = (d, title, desc) => `<meta charset="utf-8">
 <meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="#0A0A0B">
 <link rel="icon" href="${SH}/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${SH}/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700;800;900&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -53,9 +87,11 @@ export const DOCS = {
 const legal = (key) => readFileSync(new URL(`./legal/${key}.html`, import.meta.url), 'utf8')
   .split(/(<[^>]+>)/).map((p) => (p.startsWith('<') ? p : nb(p))).join('').trim();
 
-const cookie = () => `<div class="cookie" data-cookie role="dialog" aria-live="polite" aria-label="Уведомление о cookie" hidden>
-  <p>Мы используем cookie и&nbsp;Яндекс.Метрику, чтобы сайт работал удобнее. Подробнее — в&nbsp;<a href="policy.html" data-policy>политике конфиденциальности</a>.</p>
-  <button type="button" class="btn btn--white" data-cookie-ok>Хорошо</button>
+// Текст уведомления — как на bonecrusher.ru
+const cookie = () => `<div class="cookie" data-cookie role="dialog" aria-live="polite" aria-labelledby="cookie-title" hidden>
+  <p class="cookie__title" id="cookie-title">Мы используем cookie</p>
+  <p>${nb('Мы используем файлы Cookies и сервис Яндекс.Метрика, чтобы понимать, как посетители пользуются сайтом, и делать его удобнее.')} Подробнее&nbsp;— в&nbsp;<a href="policy.html" data-policy>${nb('Политике использования Cookies')}</a>.</p>
+  <button type="button" class="btn btn--red" data-cookie-ok>Хорошо</button>
 </div>`;
 
 const footer = (d) => `<footer class="ftr">
@@ -90,10 +126,8 @@ export default function render(d) {
 <html lang="ru">
 <head>
 ${head(d, d.meta.title, d.meta.description)}
-<meta property="og:type" content="website">
-<meta property="og:title" content="${esc(d.meta.title)}">
-<meta property="og:description" content="${esc(d.meta.description)}">
-<meta property="og:image" content="img/og.jpg">
+${social(`${SITE}/${d.slug}/`, d.meta.title, d.meta.description, `${d.slug}/img/og.jpg`, `Измельчитель Bone Crusher ${d.modelFull}`)}
+<script type="application/ld+json">${jsonLd(d)}</script>
 <link rel="preload" as="image" href="img/product.webp">
 </head>
 <body>
@@ -134,7 +168,7 @@ ${head(d, d.meta.title, d.meta.description)}
     </div>
     <div class="hero__content">
       <ul class="chips">${d.hero.chips.map((c) => `<li>${t(c)}</li>`).join('')}</ul>
-      <h1 class="h-hero" data-split>${t(d.hero.h1)}</h1>
+      <h1 class="h-hero"><span class="h-hero__kicker">${t(`Измельчитель пищевых отходов Bone Crusher ${d.model}`).replace('Bone Crusher', 'Bone&nbsp;Crusher')}</span><span class="h-hero__main" data-split>${t(d.hero.h1)}</span></h1>
       <p class="lead">${t(d.hero.lead)}</p>
       <ul class="stats">${d.hero.stats.map(([v, l]) => `<li><b data-roll>${t(v)}</b><span>${t(l)}</span></li>`).join('')}</ul>
       <div class="cta">${['ozon', 'ym'].map((k) => `<a class="mp-btn" href="${esc(d.links[k])}" target="_blank" rel="noopener"><span>Купить на</span><img src="${mpImg(k)}" alt="${mpName(k)}" width="${k === 'ozon' ? 100 : 116}" height="22">${arrow}</a>`).join('')}</div>
@@ -203,7 +237,7 @@ ${marquee(d.marquee)}
       <h2 class="h2" data-split>${t(d.about.title)}</h2>
       <p class="lead lead--dark">${t(d.about.lead)}</p>
       <button type="button" class="video" data-video="${esc(d.links.embed)}" data-reveal>
-        <img src="img/${esc(d.about.videoThumb)}" alt="" loading="lazy">
+        <img src="img/${esc(d.about.videoThumb)}" alt="Видео об измельчителе Bone Crusher ${esc(d.model)}" loading="lazy">
         <span class="video__play"><svg viewBox="0 0 16 19" aria-hidden="true"><path d="M0 0 16 9.5 0 19Z" fill="currentColor"/></svg></span>
         <span class="video__t">Видео: ${t(d.model)} <br>в&nbsp;работе</span>
         <span class="video__vk">VK Видео</span>
@@ -311,7 +345,7 @@ ${cookie()}
 
   function techCard(x, i) {
     return `<article class="tcard" data-card="${i}" data-reveal>
-      <img src="img/${esc(x.img)}" alt="" loading="lazy">
+      <img src="img/${esc(x.img)}" alt="${esc(x.title)}" loading="lazy">
       <div><p class="lbl">${t(x.key)}</p><h3>${t(x.title)}</h3><p>${t(x.text)}</p></div>
     </article>`;
   }
@@ -367,6 +401,29 @@ ${head(d, `${doc.title} — Bone Crusher ${d.model}`, doc.title)}
 ${footer(d)}
 ${cookie()}
 <script src="${SH}/js/site.js" defer></script>
+</body>
+</html>
+`;
+}
+
+// Корень сайта: переход на 910 + своя обложка (роботы мессенджеров по переходу не ходят)
+export function renderRoot() {
+  const title = 'Измельчители пищевых отходов Bone Crusher BC 910, 810, 610';
+  const desc = 'Измельчители пищевых отходов Bone Crusher для кухонной мойки: BC 910, BC 810 и BC 610. Купить на Ozon и Яндекс Маркете.';
+  return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${desc}">
+${social(`${SITE}/`, title, desc, '_shared/img/og.jpg', 'Измельчители Bone Crusher BC 910, 810 и 610')}
+<link rel="icon" href="_shared/img/favicon.svg" type="image/svg+xml">
+<meta http-equiv="refresh" content="0; url=910/">
+</head>
+<body>
+<h1>${title}</h1>
+<p><a href="910/">Bone Crusher BC 910</a> · <a href="810/">Bone Crusher BC 810</a> · <a href="610/">Bone Crusher BC 610</a></p>
 </body>
 </html>
 `;
