@@ -2,6 +2,8 @@
 // Сборка: node build.mjs (из корня репозитория).
 
 // Неразрывные пробелы: короткие слова и предлоги не висят в конце строки.
+import { readFileSync } from 'node:fs';
+
 const SHORT = 'в|и|с|к|о|у|а|я|на|по|за|до|от|из|не|ни|для|при|без|под|над|про|или|но|же|как|об|со|во|это|все|всё|ещё|уже';
 const reShort = new RegExp(`(^|[\\s(«>])(${SHORT}) `, 'gi');
 export const nb = (s = '') => String(s)
@@ -43,6 +45,14 @@ const head = (d, title, desc) => `<meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700;800;900&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${SH}/css/site.css">`;
 
+export const DOCS = {
+  policy: { title: 'Политика в отношении обработки персональных данных' },
+  consent: { title: 'Согласие на обработку персональных данных' },
+};
+// Текст документа как есть; nb() применяется только к тексту между тегами
+const legal = (key) => readFileSync(new URL(`./legal/${key}.html`, import.meta.url), 'utf8')
+  .split(/(<[^>]+>)/).map((p) => (p.startsWith('<') ? p : nb(p))).join('').trim();
+
 const cookie = () => `<div class="cookie" data-cookie role="dialog" aria-live="polite" aria-label="Уведомление о cookie" hidden>
   <p>Мы используем cookie и&nbsp;Яндекс.Метрику, чтобы сайт работал удобнее. Подробнее — в&nbsp;<a href="policy.html" data-policy>политике конфиденциальности</a>.</p>
   <button type="button" class="btn btn--white" data-cookie-ok>Хорошо</button>
@@ -62,7 +72,7 @@ const footer = (d) => `<footer class="ftr">
     </div>
     <div class="ftr__bot">
       <p>${nb(d.legal.copyright)}</p>
-      <nav aria-label="Документы"><a href="${esc(d.links.studio || '#')}" target="_blank" rel="noopener">Создание сайта</a><a href="policy.html" data-policy>Политика конфиденциальности</a></nav>
+      <nav aria-label="Документы"><a href="${esc(d.links.studio || '#')}" target="_blank" rel="noopener">Создание сайта</a><span class="ftr__docs"><a href="policy.html" data-policy>${nb(DOCS.policy.title)}</a><a href="consent.html" data-policy>${nb(DOCS.consent.title)}</a></span></nav>
     </div>
   </div>
 </footer>`;
@@ -332,12 +342,13 @@ function shopCard(d, k) {
       </a>`;
 }
 
-// Политика конфиденциальности (по тексту bonecrusher.ru)
-export function renderPolicy(d) {
+// Политика и согласие: тексты дословно с bonecrusher.ru (_shared/legal/*.html)
+export function renderLegal(d, key) {
+  const doc = DOCS[key];
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>
-${head(d, `Политика конфиденциальности — Bone Crusher ${d.model}`, 'Политика обработки персональных данных и использования cookie.')}
+${head(d, `${doc.title} — Bone Crusher ${d.model}`, doc.title)}
 <meta name="robots" content="noindex">
 </head>
 <body class="page-doc"><script>if(top!==self)document.documentElement.classList.add("is-embed")</script>
@@ -349,25 +360,9 @@ ${head(d, `Политика конфиденциальности — Bone Crushe
 </header>
 <main class="pdoc wrap">
   <p class="lbl">Документы</p>
-  <h1 class="h2">Политика конфиденциальности</h1>
-  <p>Настоящая политика описывает, как ${nb(d.legal.company)} (далее — Компания) обрабатывает данные посетителей сайта ${nb(d.model)}.</p>
-  <h2>Персональные данные</h2>
-  <p>Предоставляя свои персональные данные, Пользователь даёт согласие на&nbsp;их обработку, хранение и&nbsp;использование на&nbsp;основании Федерального закона №&nbsp;152-ФЗ «О&nbsp;персональных данных» от&nbsp;27.07.2006 в&nbsp;следующих целях:</p>
-  <ul><li>осуществление клиентской поддержки;</li><li>получение Пользователем информации о&nbsp;маркетинговых событиях;</li><li>проведение аудита и&nbsp;прочих внутренних исследований с&nbsp;целью повышения качества услуг.</li></ul>
-  <p>Под персональными данными подразумевается информация, позволяющая установить личность Пользователя: фамилия, имя, отчество, контактный телефон, адрес электронной почты.</p>
-  <p>Персональные данные хранятся исключительно на&nbsp;электронных носителях и&nbsp;обрабатываются с&nbsp;использованием автоматизированных систем, за&nbsp;исключением случаев, когда неавтоматизированная обработка необходима в&nbsp;связи с&nbsp;требованиями законодательства.</p>
-  <p>Компания обязуется не&nbsp;передавать полученные персональные данные третьим лицам, за&nbsp;исключением запросов уполномоченных органов государственной власти РФ по&nbsp;основаниям и&nbsp;в&nbsp;порядке, установленным законодательством РФ.</p>
-  <h2>Файлы cookie и&nbsp;Яндекс.Метрика</h2>
-  <p>Сайт использует файлы cookie и&nbsp;сервис веб-аналитики Яндекс.Метрика, чтобы понимать, как посетители пользуются сайтом, и&nbsp;делать его удобнее.</p>
-  <p>Cookie — это небольшие файлы, которые сохраняются в&nbsp;браузере. Вместе с&nbsp;Яндекс.Метрикой они позволяют собирать обезличенную статистику посещений: источник перехода, просмотренные страницы, время на&nbsp;сайте, тип устройства и&nbsp;браузера. Эти данные обрабатываются в&nbsp;обезличенном виде и&nbsp;не&nbsp;используются для установления личности.</p>
-  <p>Оставаясь на&nbsp;сайте, вы соглашаетесь на&nbsp;использование cookie. Отказаться от&nbsp;них можно в&nbsp;настройках браузера — при этом часть функций сайта может работать некорректно.</p>
-  <h2>Покупка на&nbsp;маркетплейсах</h2>
-  <p>Оформление заказа, оплата и&nbsp;доставка происходят на&nbsp;сайтах Ozon и&nbsp;Яндекс Маркета по&nbsp;их правилам. Данные, которые вы вводите там, обрабатываются площадками в&nbsp;соответствии с&nbsp;их собственными политиками.</p>
-  <h2>Изменения</h2>
-  <p>Компания вправе вносить изменения в&nbsp;настоящую политику в&nbsp;одностороннем порядке, если они не&nbsp;противоречат законодательству РФ. Изменения вступают в&nbsp;силу после публикации на&nbsp;сайте.</p>
-  <h2>Контакты</h2>
-  <p>Отдел продаж: <a href="tel:${d.contacts.sales.tel}">${nb(d.contacts.sales.phone)}</a>, <a href="mailto:${d.contacts.sales.email}">${d.contacts.sales.email}</a>.</p>
-  <p><a class="doc__back" href="./">← Вернуться на&nbsp;сайт</a></p>
+  <h1 class="h2">${nb(doc.title)}</h1>
+  ${legal(key)}
+  <p><a class="pdoc__back" href="./">← Вернуться на&nbsp;сайт</a></p>
 </main>
 ${footer(d)}
 ${cookie()}

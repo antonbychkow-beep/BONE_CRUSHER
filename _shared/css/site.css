@@ -340,6 +340,8 @@ b[data-roll]{white-space:nowrap} b[data-roll] span{font:inherit;color:inherit;le
 .pdoc ul{padding-left:20px;list-style:disc;margin-bottom:12px}
 .pdoc a{text-decoration:underline}
 .pdoc__back{display:inline-block;margin-top:24px}
+.pdoc{overflow-wrap:anywhere}
+.ftr__docs{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 
 /* sticky mobile bar */
 .sbar{display:none}
@@ -481,7 +483,7 @@ b[data-roll]{white-space:nowrap} b[data-roll] span{font:inherit;color:inherit;le
 @keyframes flglow{from{transform:translateX(0)}to{transform:translateX(130%)}}
 /* модалка с документом */
 .modal--doc .modal__box{aspect-ratio:auto;width:min(860px,100%);height:min(86vh,860px);background:#0A0A0B}
-.is-embed .hdr,.is-embed .ftr,.is-embed .cookie{display:none}
+.is-embed .hdr,.is-embed .ftr,.is-embed .cookie,.is-embed .pdoc__back{display:none}
 .is-embed .pdoc{padding-top:56px;padding-bottom:56px}
 .is-embed body{background:#0A0A0B}
 @media (prefers-reduced-motion:reduce){.flogo::before{animation:none}}
@@ -506,7 +508,7 @@ b[data-roll]{white-space:nowrap} b[data-roll] span{font:inherit;color:inherit;le
   .ftr__bot{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;align-items:center}
   .ftr__bot p{grid-column:1 / 3}
   .ftr__bot nav{display:contents}
-  .ftr__bot nav a{justify-self:start}
+  .ftr__bot nav a,.ftr__docs{justify-self:start}
 }
 @media (max-width:860px){
   .note__q{display:block;margin-top:6px}
