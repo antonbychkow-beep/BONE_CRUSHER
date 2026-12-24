@@ -381,7 +381,8 @@
   ================================================================= */
   function initCookie() {
     const c = $('[data-cookie]'); if (!c) return;
-    const KEY = 'bc_cookie_ok_v3';
+    // свой ключ на каждый лендинг: все модели живут на одном домене и делят localStorage
+    const KEY = 'bc_cookie_ok_v4:' + location.pathname.replace(/index\.html$/, '');
     let ok = false; try { ok = localStorage.getItem(KEY) === '1'; } catch (e) {}
     if (!ok) setTimeout(() => { c.hidden = false; }, 1200);
     $('[data-cookie-ok]', c).addEventListener('click', () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} c.hidden = true; });
