@@ -79,18 +79,9 @@ const head = (d, title, desc) => `<meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700;800;900&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${SH}/css/site.css">`;
 
-export const DOCS = {
-  policy: { title: 'Политика в отношении обработки персональных данных' },
-  consent: { title: 'Согласие на обработку персональных данных' },
-};
-// Текст документа как есть; nb() применяется только к тексту между тегами
-const legal = (key) => readFileSync(new URL(`./legal/${key}.html`, import.meta.url), 'utf8')
-  .split(/(<[^>]+>)/).map((p) => (p.startsWith('<') ? p : nb(p))).join('').trim();
-
-// Текст уведомления — как на bonecrusher.ru
-const cookie = () => `<div class="cookie" data-cookie role="dialog" aria-live="polite" aria-labelledby="cookie-title" hidden>
-  <p class="cookie__title" id="cookie-title">Мы используем cookie</p>
-  <p>${nb('Мы используем файлы Cookies и сервис Яндекс.Метрика, чтобы понимать, как посетители пользуются сайтом, и делать его удобнее.')} Подробнее&nbsp;— в&nbsp;<a href="policy.html" data-policy>${nb('Политике использования Cookies')}</a>.</p>
+// Текст уведомления — дословно от заказчика (как на квизе izmelchitel.ru)
+const cookie = () => `<div class="cookie" data-cookie role="dialog" aria-live="polite" aria-label="Уведомление о cookies" hidden>
+  <p>${nb('Мы используем cookies и Яндекс.Метрику, чтобы понимать, как посетители пользуются сайтом, и делать его удобнее. Персональные данные посетителей мы при этом не собираем — статистика обезличенная. Оставаясь на сайте, вы соглашаетесь с использованием cookies.')}</p>
   <button type="button" class="btn btn--red" data-cookie-ok>Хорошо</button>
 </div>`;
 
@@ -108,7 +99,7 @@ const footer = (d) => `<footer class="ftr">
     </div>
     <div class="ftr__bot">
       <p>${nb(d.legal.copyright)}</p>
-      <nav aria-label="Документы"><a href="${esc(d.links.studio || '#')}" target="_blank" rel="noopener">Создание сайта</a><span class="ftr__docs"><a href="policy.html" data-policy>${nb(DOCS.policy.title)}</a><a href="consent.html" data-policy>${nb(DOCS.consent.title)}</a></span></nav>
+      <nav aria-label="Ссылки"><a href="${esc(d.links.studio || '#')}" target="_blank" rel="noopener">Создание сайта</a></nav>
     </div>
   </div>
 </footer>`;
@@ -374,36 +365,6 @@ function shopCard(d, k) {
         <ul><li>Доставка по&nbsp;России</li><li>Отзывы покупателей</li><li>Гарантия ${W(d)}&nbsp;${yrs(W(d))}</li></ul>
         <span class="shop__btn">Открыть на&nbsp;${ozon ? 'Ozon' : 'Маркете'} <i>${arrow}</i></span>
       </a>`;
-}
-
-// Политика и согласие: тексты дословно с bonecrusher.ru (_shared/legal/*.html)
-export function renderLegal(d, key) {
-  const doc = DOCS[key];
-  return `<!DOCTYPE html>
-<html lang="ru">
-<head>
-${head(d, `${doc.title} — Bone Crusher ${d.model}`, doc.title)}
-<meta name="robots" content="noindex">
-</head>
-<body class="page-doc"><script>if(top!==self)document.documentElement.classList.add("is-embed")</script>
-<header class="hdr is-solid">
-  <div class="wrap hdr__in">
-    <a class="hdr__logo" href="./" aria-label="На главную"><img src="${SH}/img/logo-white.svg" alt="Bone Crusher" width="168" height="28"></a>
-    <a class="btn btn--red hdr__buy" href="./#buy">Купить <span class="btn__ic">${arrow}</span></a>
-  </div>
-</header>
-<main class="pdoc wrap">
-  <p class="lbl">Документы</p>
-  <h1 class="h2">${nb(doc.title)}</h1>
-  ${legal(key)}
-  <p><a class="pdoc__back" href="./">← Вернуться на&nbsp;сайт</a></p>
-</main>
-${footer(d)}
-${cookie()}
-<script src="${SH}/js/site.js" defer></script>
-</body>
-</html>
-`;
 }
 
 // Корень сайта: переход на 910 + обложка 910 (роботы мессенджеров по переходу не ходят)

@@ -363,16 +363,15 @@
   function initVideo(getLenis) {
     const m = $('[data-modal]'); if (!m) return;
     const frame = $('.modal__frame', m);
-    const open = (src, doc) => {
-      const lbl = doc || 'Видео';
+    const open = (src) => {
+      const lbl = 'Видео';
       frame.innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock" allowfullscreen title="${lbl}"></iframe>`;
-      m.classList.toggle('modal--doc', !!doc); m.setAttribute('aria-label', lbl);
+      m.setAttribute('aria-label', lbl);
       m.hidden = false; document.documentElement.classList.add('is-locked'); const l = getLenis(); if (l) l.stop();
       $('.modal__x', m).focus();
     };
     const close = () => { m.hidden = true; frame.innerHTML = ''; document.documentElement.classList.remove('is-locked'); const l = getLenis(); if (l) l.start(); };
     $$('[data-video]').forEach((b) => b.addEventListener('click', () => open(b.dataset.video)));
-    $$('[data-policy]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const href = a.getAttribute('href'); open(href, href.startsWith('consent') ? 'Согласие на обработку персональных данных' : 'Политика в отношении обработки персональных данных'); }));
     $$('[data-modal-close]', m).forEach((b) => b.addEventListener('click', close));
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) close(); });
   }
@@ -382,7 +381,7 @@
   ================================================================= */
   function initCookie() {
     const c = $('[data-cookie]'); if (!c) return;
-    const KEY = 'bc_cookie_ok_v2';
+    const KEY = 'bc_cookie_ok_v3';
     let ok = false; try { ok = localStorage.getItem(KEY) === '1'; } catch (e) {}
     if (!ok) setTimeout(() => { c.hidden = false; }, 1200);
     $('[data-cookie-ok]', c).addEventListener('click', () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} c.hidden = true; });
